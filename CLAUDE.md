@@ -20,13 +20,15 @@ same PR.
 
 - `docs/product/` — roadmap, user journeys, design artefacts. Human-owned; never edit.
 - `docs/specs/` — one spec per roadmap item, with testable acceptance criteria.
-- GitHub issues — the backlog. Labels carry state: `ready`, `in-progress`, `blocked`.
+- GitHub issues — the backlog. Labels carry state: `ready`, `in-progress`, `blocked`. An open
+  issue with none of them is untriaged.
 
 ## Current mode: solo, straight to main
 
 Until the team decides otherwise, one orchestrator session builds alone and pushes to `main`
 (GitHub PRs were unreliable on 13 Nov 2026). The PR-based flow in `docs/factory/README.md` and
-the agents in `.claude/agents/` are parked, not deleted. Hidden scenarios are not used: the
+the `implementer` and `reviewer` agents in `.claude/agents/` are parked, not deleted. The
+`triager` agent is in use: it changes issues only, so it works in either mode. Hidden scenarios are not used: the
 visible scenarios and the property checks in the brief are the gate.
 
 ## Rules for every change
