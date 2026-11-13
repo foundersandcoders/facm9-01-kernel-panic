@@ -37,10 +37,8 @@ The `triager` agent reads each one against the brief and the specs and gives it 
 | split      | Clear but too big for one PR                 | Replaced by smaller `ready` issues; closed    |
 | needs-spec | In scope, but no spec covers it              | Left unlabelled; orchestrator writes the spec |
 
-`.github/workflows/triage.yml` runs it on GitHub for one issue when that issue is opened or
-reopened, or when `blocked` is removed. It needs the `ANTHROPIC_API_KEY` repository secret, and
-only runs for people with write access. The orchestrator can also run it by hand (step 0 below),
-which is how `needs-spec` issues are picked up again once their spec exists.
+Triage runs only inside a Claude Code session, when the orchestrator runs the triager (step 0
+below). Nothing on GitHub triggers it, and the factory uses no API key.
 
 The triager changes issues only, never the repo. A person answers a `blocked` issue and removes
 the label to send it back to triage.
