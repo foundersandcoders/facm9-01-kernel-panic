@@ -137,3 +137,40 @@ Logs are in `~/.factory/verify/watch.log`; each review keeps its inputs and raw 
 **Limits.** The repo has no branch protection, so the gate is a convention: anyone with push
 access can still push to `main`. CI runs against `main` as it was when the PR was last pushed, so
 two PRs that each pass can still break `main` together; the post-merge check catches that.
+
+## Cost
+
+A fourth watcher (`factory/cost/`, tmux session `factory-cost`) keeps a running picture of what the
+models are being used for. It answers two questions: what would this usage cost on the API, and
+has the Claude plan's limit ever been hit?
+
+The factory runs on the box's Claude login, so nothing is billed per token. The watcher reads the
+transcripts Claude Code keeps for every session on the box (`~/.claude/projects/`), headless or
+interactive, and prices each model reply at the API list prices in `factory/cost/prices.json`.
+Update that file when prices change. Each cycle is plain Node: it starts no Claude session, so it
+uses none of the plan it is measuring.
+
+```
+bash factory/cost/start.sh          # start (idempotent)
+bash factory/cost/start.sh report   # print the latest report
+bash factory/cost/start.sh status   # running? last heartbeat, last few cycles
+bash factory/cost/start.sh stop
+```
+
+The report is rewritten every minute at `~/.factory/cost/report.md`, with the same figures as
+JSON in `summary.json` beside it:
+
+- **Totals:** API-equivalent dollars and tokens overall, in the last 5 hours and 7 days (the two
+  periods a plan is metered over), and the busiest 5 hours so far.
+- **Plan limits:** every time the plan refused a request, with the usage in the 5 hours and the
+  week before it. Those figures are the nearest thing there is to a measurement of where the
+  limits sit; the plan does not publish them as token counts.
+- **By stage, model, issue and day.** The stage comes from where a session ran: `plan` and
+  `verify` from their directories under `~/.factory/`, `triage` from the triage watcher's
+  checkout, `build` from an `issue-<n>-<slug>` branch (which also gives the issue number), and
+  `interactive` for sessions a person is driving. Headless runs anywhere else are `other headless`.
+
+It only reports: it does not stop anything. It cannot see sessions run on other machines, and it
+does not count web search charges or anything that is not a Claude model. Nothing restarts it
+after a reboot: run `start.sh` again. Its logic is tested by `node --test factory/cost/test.mjs`,
+which CI runs.

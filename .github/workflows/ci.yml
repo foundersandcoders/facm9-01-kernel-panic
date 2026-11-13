@@ -22,6 +22,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: bash factory/verify/test.sh
+      - run: node --test factory/cost/test.mjs
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck

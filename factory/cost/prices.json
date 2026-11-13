@@ -1,0 +1,45 @@
+{
+  "as_of": "2026-11-03",
+  "source": "Anthropic first-party API list prices, US dollars per million tokens",
+  "note": "The factory runs on a Claude plan, not an API key, so nothing here is billed. These rates turn token counts into what the same usage would cost on the API. Update this file when prices change.",
+  "models": {
+    "claude-fable-5-2": {
+      "input": 8,
+      "output": 40,
+      "cache_write_5m": 10,
+      "cache_write_1h": 16,
+      "cache_read": 0.2,
+      "fast_multiplier": 2
+    },
+    "claude-opus-5-5": {
+      "input": 4,
+      "output": 20,
+      "cache_write_5m": 5,
+      "cache_write_1h": 8,
+      "cache_read": 0.2,
+      "fast_multiplier": 2
+    },
+    "claude-sonnet-5-5": {
+      "input": 2,
+      "output": 10,
+      "cache_write_5m": 2.5,
+      "cache_write_1h": 4,
+      "cache_read": 0.1
+    },
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "cache_write_5m": 0.125,
+      "cache_write_1h": 0.2,
+      "cache_read": 0.01,
+      "long_prompt": {
+        "over_tokens": 100000,
+        "input": 0.5,
+        "output": 2.5,
+        "cache_write_5m": 0.625,
+        "cache_write_1h": 1,
+        "cache_read": 0.05
+      }
+    }
+  }
+}
