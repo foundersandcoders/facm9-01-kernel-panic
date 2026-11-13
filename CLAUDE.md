@@ -22,14 +22,21 @@ same PR.
 - `docs/specs/` — one spec per roadmap item, with testable acceptance criteria.
 - GitHub issues — the backlog. Labels carry state: `ready`, `in-progress`, `blocked`.
 
+## Current mode: solo, straight to main
+
+Until the team decides otherwise, one orchestrator session builds alone and pushes to `main`
+(GitHub PRs were unreliable on 13 Nov 2026). The PR-based flow in `docs/factory/README.md` and
+the agents in `.claude/agents/` are parked, not deleted. Hidden scenarios are not used: the
+visible scenarios and the property checks in the brief are the gate.
+
 ## Rules for every change
 
-- One issue per branch (`issue-<n>-<slug>`) and per PR; the PR body says `Closes #<n>`.
-- Never push to `main`. Work in your own git worktree, not the shared `/workspace` checkout.
-- `pnpm check` must pass before you open a PR. CI runs it plus `pnpm e2e` (the dev box lacks
-  browser system libraries, so Playwright runs in CI only); a PR is done when CI is green.
+- Work in your own git worktree, not the shared `/workspace` checkout.
+- `pnpm check` must pass before you push. CI runs it plus `pnpm e2e` on `main` (the dev box
+  lacks browser system libraries, so Playwright runs in CI only). Fix a red `main` first.
+- Business rules live in `src/domain/` as pure functions with no framework or database imports.
+- Tests name the rule and scenario they cover (`TIM-05`, `J7-02`) from the product brief.
 - Every acceptance criterion gets a test. User-journey behaviour gets a Playwright test.
-- Never weaken, skip or delete a test to get green. If a test is wrong, say why in the PR.
-- No secrets in the repo. Env vars go in `.env.example` (names only).
-- Stay inside the issue's scope. File a new issue for anything else you find.
-- If blocked, label the issue `blocked`, comment with the reason, and stop.
+- Never weaken, skip or delete a test to get green.
+- No secrets in the repo. Env vars go in `.env.example` (names only). Fictional data only.
+- Record every assumption that goes beyond the brief in the relevant `docs/specs/` file.
