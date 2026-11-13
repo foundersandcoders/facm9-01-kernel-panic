@@ -1,6 +1,6 @@
 # J7 Track time (first slice)
 
-Source: `docs/product/product-brief.md`, rules TIM-01 to TIM-17, HLD-11, scenarios J7-01 to J7-14.
+Source: `docs/product/`, rules TIM-01 to TIM-17, HLD-11, scenarios J7-01 to J7-14.
 
 ## Build order
 

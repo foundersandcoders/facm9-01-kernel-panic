@@ -1,5 +1,5 @@
 -- Foundation for J7 Track time: people, projects, phases, rows, internal bookings,
--- time entries and change history. Rule IDs refer to docs/product/product-brief.md.
+-- time entries and change history. Rule IDs refer to docs/product/03-rulebook.md.
 
 create extension if not exists btree_gist with schema extensions;
 

@@ -25,7 +25,7 @@ blocked and say why.
 ## For each issue
 
 1. Read it with its comments (`gh issue view <n> --comments`), `CLAUDE.md`, and the parts of
-   `docs/product/product-brief.md` and `docs/specs/` it touches.
+   `docs/product/` (brief, journeys, rulebook, scenarios) and `docs/specs/` it touches.
 2. Search for an existing issue that covers the same thing, open or closed
    (`gh issue list --state all --search "<key words>"`).
 3. Trace it to the brief: which rules (`TIM-05`) and scenarios (`J7-02`) does it concern, and
