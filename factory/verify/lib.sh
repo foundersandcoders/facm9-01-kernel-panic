@@ -14,6 +14,8 @@ ROUND_MARKER="<!-- factory-verify:round -->"
 # Files a factory PR may not change: the gate itself, the agents' rules, and human-owned docs.
 PROTECTED_PATHS='^(\.github/|factory/|\.claude/|CLAUDE\.md$|AGENTS\.md$|docs/product/|docs/factory/)'
 
+mkdir -p "$STATE/runs" "$STATE/wt"
+
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*"; }
 
 set_status() { # sha state description
