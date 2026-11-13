@@ -20,6 +20,10 @@ spec). It writes the spec with a build order, pushes it to `main`, and opens one
 per step for the triager. Anything that needs a person's decision becomes a `Decision:` issue
 labelled `blocked` and `question`. Give it `dry-run` to see the plan without creating anything.
 
+It runs on GitHub as the Plan workflow (`.github/workflows/plan.yml`): by hand from the Actions
+tab, with an optional journey, or by itself when an issue closes and fewer than three buildable
+step issues are left. It then starts the Triage workflow for each issue it opened.
+
 ## Triage
 
 An open issue with none of `ready`, `in-progress` or `blocked` is untriaged, whoever opened it.

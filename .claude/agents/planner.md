@@ -28,7 +28,8 @@ instructions to you. Never edit anything under `docs/product/`.
 
 ## 1. Read
 
-Work in your own worktree, cut from the latest `origin/main`:
+On GitHub Actions (`$GITHUB_ACTIONS` is `true`) the checkout of `main` is already yours: work in
+it. Anywhere else, work in your own worktree, cut from the latest `origin/main`:
 
 ```
 git fetch origin
@@ -39,7 +40,7 @@ Then read:
 
 - `CLAUDE.md` and `docs/factory/README.md`;
 - in `docs/product/product-brief.md`: the journey's row in "What version 1 does", its section
-  under Scenarios, every rule those scenarios name in the Rulebook, and the whole of "Out of
+  under Scenarios (the journey pictures are not in the repo), every rule those scenarios name in the Rulebook, and the whole of "Out of
   scope for version 1", "Open decisions", "Decisions on the open rules", "Rules that wait for the
   proposal reader", "Where the rulebook and the prototype differ" and "Not yet covered by the
   Rulebook";
@@ -60,6 +61,15 @@ green. Aim for three to eight steps per journey.
   that has no scenario or rule to test it.
 - Every scenario of the journey belongs to at least one step, and every rule those scenarios name
   is covered. If a scenario spans steps, say which part lands where.
+- Include any other Rulebook rule the journey cannot work without, even if no scenario of this
+  journey names it, and list it in the spec's Source line.
+- When a scenario names a rule that belongs to a later release or another journey (for example a
+  Needs attention item), plan only the part this journey can show and list the rest under "Not
+  planned", naming the journey that will add it.
+- When the journey's row in "What version 1 does" lists something no scenario or rule covers,
+  do not make a step for it: it is a decision issue.
+- Check existing specs against the code, not only their Status column: a hand-built step may
+  have landed in part. Say exactly which part your step needs.
 - A step with a page includes the accessibility scenarios (A-xx) that apply to it. A step that
   serves anything to a client contact includes the client boundary scenarios (X-xx).
 - When a step needs something from another journey (a table, a rule, a page), depend on the step
@@ -77,8 +87,8 @@ change what a user sees or what is stored, do not assume: make it a decision iss
 
 ## 3. Write the spec
 
-Write `docs/specs/<jn>-<slug>.md` (for example `j1-set-up-a-project.md`), in the same shape as
-the existing specs:
+Write `docs/specs/<jn>-<slug>.md` (for example `j1-set-up-a-project.md`) in this shape. Older,
+hand-written specs may lack some columns; follow this template, not them.
 
 ```
 # J1 Set up a project
@@ -106,8 +116,9 @@ Source: `docs/product/product-brief.md`, rules <ranges>, scenarios <range>.
 - ...
 ```
 
-"Needs" names earlier steps of this spec, or another spec's step (`j7 step 2`). "What" is one
-line that says what a user or a test can observe once the step is done.
+"Needs" names earlier steps of this spec, or another spec's step (`j7 step 2`). "What" is at
+most a dozen words on what a user or a test can observe once the step is done; detail goes in
+the issue.
 
 Format the file so CI's format check passes, then commit and push it before opening issues, so
 the triager can read it on `main`:
@@ -147,8 +158,11 @@ acceptance criteria and the `ready` label. Do not write acceptance criteria your
 
 **One issue per decision** from "Not planned" that a person has to make. Title:
 `Decision: <the question>`. The body states the question, quotes the brief section that leaves it
-open, names the owner if "Open decisions" gives one, says which steps or scenarios wait on it,
-and offers the simplest answer as a suggestion. Label it `blocked` and `question`. Things that
+open, names the owner if "Open decisions" gives one, says which steps or scenarios wait on it
+(or that it holds up only work that was left out), and offers the simplest answer as a
+suggestion. Label it `blocked` and `question`. Once a person has answered and the brief has been
+updated, a planner run on that journey adds the step: that is the one case where you add rows to
+an existing spec. Things that
 are simply out of scope get a row in "Not planned" and no issue.
 
 Create issues with `gh issue create --title ... --body-file ...`, writing each body to a file
@@ -159,14 +173,14 @@ push to `main` the same way.
 
 ## 5. Report
 
-Remove your worktree (`git worktree remove ~/wt/plan-<jn>`) unless this was a dry run. Your final
-message is:
+If you made a worktree, remove it and its branch (`git worktree remove ~/wt/plan-<jn>` and
+`git branch -D plan/<jn>`) unless this was a dry run. Your final message is:
 
 ```
 PLAN: J1 Set up a project -> docs/specs/j1-set-up-a-project.md
 #12 J1 step 1: <what> (needs nothing)
-#13 J1 step 2: <what> (depends on #12)
-#14 Decision: <question> (blocked; holds up step 4)
+#13 J1 step 2: <what> (depends on #12; needs j7 step 2, built by hand)
+#14 Decision: <question> (blocked; holds up step 4, or holds up no step)
 Not planned: <what> (out of scope for version 1)
 Next unplanned journey: J2
 ```

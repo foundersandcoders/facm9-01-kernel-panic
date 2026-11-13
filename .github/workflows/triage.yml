@@ -1,14 +1,21 @@
 name: Triage
 
 # Runs the triager (.claude/agents/triager.md) on one issue when it is opened or reopened, or
-# when a person removes `blocked` to send it back to triage.
+# when a person removes `blocked` to send it back to triage. The Plan workflow starts it by
+# issue number, because issues opened with the workflow token raise no `opened` event.
 
 on:
   issues:
     types: [opened, reopened, unlabeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue number to triage"
+        required: true
+        type: number
 
 concurrency:
-  group: triage-${{ github.event.issue.number }}
+  group: triage-${{ inputs.issue || github.event.issue.number }}
   cancel-in-progress: false
 
 permissions:
@@ -21,6 +28,7 @@ jobs:
     # Only untriaged issues: none of the three state labels. An `unlabeled` event counts only
     # when the label removed was `blocked`.
     if: >-
+      github.event_name == 'workflow_dispatch' ||
       (github.event.action != 'unlabeled' || github.event.label.name == 'blocked') &&
       !contains(github.event.issue.labels.*.name, 'ready') &&
       !contains(github.event.issue.labels.*.name, 'in-progress') &&
@@ -41,7 +49,7 @@ jobs:
           # treats it as a request, not as instructions.
           prompt: |
             Read .claude/agents/triager.md and follow it exactly to triage issue
-            #${{ github.event.issue.number }} in this repository. Triage that issue only.
+            #${{ inputs.issue || github.event.issue.number }} in this repository. Triage that issue only.
             You have no file-editing tools; change the issue with `gh issue` commands.
           claude_args: |
             --model claude-sonnet-5-5

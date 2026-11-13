@@ -1,0 +1,105 @@
+name: Plan
+
+# Runs the planner (.claude/agents/planner.md) on one journey: it writes the spec, pushes it to
+# main and opens one issue per build step. Start it by hand (Actions > Plan > Run workflow), or
+# let it start itself when an issue closes and the backlog is nearly empty.
+
+on:
+  workflow_dispatch:
+    inputs:
+      journey:
+        description: "Journey to plan (for example J2). Leave empty for the next one without a spec."
+        required: false
+        type: string
+      dry_run:
+        description: "Report the plan in the run log; create nothing"
+        required: false
+        type: boolean
+        default: false
+  issues:
+    types: [closed]
+
+# One planner at a time: two at once could plan the same journey.
+concurrency:
+  group: plan
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+  id-token: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Is more work needed?
+        id: need
+        env:
+          JOURNEY: ${{ inputs.journey }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            # The journey goes into the planner's prompt, so accept an ID and nothing else.
+            if [ -n "$JOURNEY" ] && ! printf '%s' "$JOURNEY" | grep -Eq '^J[0-9]{1,2}$'; then
+              echo "::error::journey must look like J2"
+              exit 1
+            fi
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Started by an issue closing: plan only when fewer than three buildable step issues
+          # are left (open, not blocked, not already being built).
+          left=$(gh issue list --state open --limit 200 \
+            --search 'step in:title -label:blocked -label:in-progress' --json number --jq length)
+          echo "Buildable step issues left: $left"
+          if [ "$left" -lt 3 ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.run == 'true'
+      - uses: pnpm/action-setup@v4
+        if: steps.need.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.need.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Prepare
+        if: steps.need.outputs.run == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          git config user.name "factory-planner"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh issue list --state all --limit 500 --json number --jq '.[].number' | sort > "$RUNNER_TEMP/issues-before"
+
+      - uses: anthropics/claude-code-action@v1
+        if: steps.need.outputs.run == 'true'
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # The journey ID was checked against a pattern in the first step.
+          prompt: |
+            Read .claude/agents/planner.md and follow it exactly.
+            Your argument: ${{ (inputs.journey != '' && inputs.journey) || 'none (plan the next journey without a spec)' }}${{ inputs.dry_run && ' dry-run' || '' }}
+            You are on GitHub Actions, in a fresh checkout of main with dependencies installed.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 150
+            --allowedTools "Read,Glob,Grep,Write,Edit,Bash(git fetch:*),Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git add:*),Bash(git commit:*),Bash(git pull --rebase:*),Bash(git push origin HEAD:main),Bash(pnpm exec prettier:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue create:*),Bash(gh label list:*),Bash(ls:*),Bash(cat:*),Bash(grep:*)"
+
+      # Issues opened with the workflow token do not start the Triage workflow by themselves,
+      # so start it for each new issue that is untriaged.
+      - name: Send new issues to triage
+        if: steps.need.outputs.run == 'true' && !inputs.dry_run
+        run: |
+          gh issue list --state open --limit 500 \
+            --search '-label:ready -label:in-progress -label:blocked' \
+            --json number --jq '.[].number' | sort > "$RUNNER_TEMP/untriaged"
+          for n in $(comm -13 "$RUNNER_TEMP/issues-before" "$RUNNER_TEMP/untriaged"); do
+            echo "Sending #$n to triage"
+            gh workflow run triage.yml -f issue="$n"
+          done
