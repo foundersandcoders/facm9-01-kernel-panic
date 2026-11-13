@@ -19,7 +19,8 @@ same PR.
 ## Source of truth
 
 - `docs/product/` — roadmap, user journeys, design artefacts. Human-owned; never edit.
-- `docs/specs/` — one spec per roadmap item, with testable acceptance criteria.
+- `docs/specs/` — one spec per journey, with a build order. Written by the `planner` agent, which
+  also opens one issue per build step.
 - GitHub issues — the backlog. Labels carry state: `ready`, `in-progress`, `blocked`. An open
   issue with none of them is untriaged.
 
@@ -28,7 +29,9 @@ same PR.
 Until the team decides otherwise, one orchestrator session builds alone and pushes to `main`
 (GitHub PRs were unreliable on 13 Nov 2026). The PR-based flow in `docs/factory/README.md` and
 the `implementer` and `reviewer` agents in `.claude/agents/` are parked, not deleted. The
-`triager` agent is in use: it changes issues only, so it works in either mode. Hidden scenarios are not used: the
+`triager` agent is in use: it changes issues only, so it works in either mode. The `planner` agent
+is in use too: it pushes specs to `main` and opens issues. J7 (track time) is being built by hand
+by the orchestrator, so the planner opens no issues for it. Hidden scenarios are not used: the
 visible scenarios and the property checks in the brief are the gate.
 
 ## Rules for every change

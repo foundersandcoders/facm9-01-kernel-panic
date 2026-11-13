@@ -6,12 +6,19 @@ docs/product  ->  docs/specs  ->  GitHub issues  ->  triage  ->  worker PRs  -> 
 
 | Stage   | Who                   | Output                                                      |
 | ------- | --------------------- | ----------------------------------------------------------- |
-| Spec    | orchestrator          | `docs/specs/<item>.md` with acceptance criteria             |
-| Backlog | orchestrator, humans  | Issues, one per spec step, bug or request                   |
+| Plan    | `planner` agent       | `docs/specs/<journey>.md` and one issue per build step      |
+| Backlog | planner, humans       | Issues, one per spec step, bug, request or decision         |
 | Triage  | `triager` agent       | Issues labelled `ready`, with `Depends on #n` where ordered |
 | Build   | `implementer` agent   | One PR per issue, from its own worktree                     |
 | Verify  | CI + `reviewer` agent | Green checks and `VERDICT: approve` from a non-author agent |
 | Merge   | orchestrator          | Squash-merge, delete branch, close issue                    |
+
+## Plan
+
+The `planner` agent takes one journey of the brief per run (a named one, or the next without a
+spec). It writes the spec with a build order, pushes it to `main`, and opens one unlabelled issue
+per step for the triager. Anything that needs a person's decision becomes a `Decision:` issue
+labelled `blocked` and `question`. Give it `dry-run` to see the plan without creating anything.
 
 ## Triage
 
@@ -31,8 +38,9 @@ the label to send it back to triage.
 
 ## Dispatch loop
 
-0. Run the triager with no issue number. Write a spec for each `needs-spec` it reports, then run
-   it again on those issues.
+0. When fewer than a few `ready` issues are left, run the planner for the next journey. Then run
+   the triager with no issue number. For each `needs-spec` it reports, run the planner on that
+   journey (or write the spec by hand), then triage those issues again.
 
 1. Pick `ready` issues whose dependencies are closed; label them `in-progress`.
 2. Run one implementer per issue in parallel.
