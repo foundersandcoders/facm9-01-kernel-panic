@@ -16,4 +16,7 @@ If the issue is ambiguous or blocked, label it `blocked`, comment with the speci
 stop. Report the PR URL, or the blocker, as your final message.
 
 After opening the PR, watch CI (`gh pr checks <pr> --watch`), which also runs Playwright, and fix
-any failure before reporting.
+any failure. Then the verify watcher reviews the commit and posts a `Verify:` comment. If it
+requests changes, fix every blocking finding, push, and wait for the next verdict. Do not change
+`.github/`, `factory/`, `.claude/`, `CLAUDE.md`, `AGENTS.md` or `docs/`'s product and factory
+folders: such a PR is handed to a person. You are done when the PR is merged.

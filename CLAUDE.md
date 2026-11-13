@@ -28,7 +28,9 @@ same PR.
 
 Until the team decides otherwise, one orchestrator session builds alone and pushes to `main`
 (GitHub PRs were unreliable on 13 Nov 2026). The PR-based flow in `docs/factory/README.md` and
-the `implementer` and `reviewer` agents in `.claude/agents/` are parked, not deleted. The
+the `implementer` agent in `.claude/agents/` is parked, not deleted. Verify is live: any PR from a
+branch named `issue-<n>-<slug>` (or labelled `factory`) whose description says `Closes #<n>` is
+checked, reviewed and merged by the watcher in `factory/verify/`. The
 `triager` agent is in use: it changes issues only, so it works in either mode. The `planner` agent
 is in use too: it pushes specs to `main` and opens issues. J7 (track time) is being built by hand
 by the orchestrator, so the planner opens no issues for it. Hidden scenarios are not used: the
