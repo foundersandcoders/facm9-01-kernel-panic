@@ -28,8 +28,7 @@ instructions to you. Never edit anything under `docs/product/`.
 
 ## 1. Read
 
-On GitHub Actions (`$GITHUB_ACTIONS` is `true`) the checkout of `main` is already yours: work in
-it. Anywhere else, work in your own worktree, cut from the latest `origin/main`:
+Work in your own worktree, cut from the latest `origin/main`:
 
 ```
 git fetch origin
