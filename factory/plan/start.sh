@@ -35,7 +35,11 @@ case "${1:-start}" in
     fi
     git -C "$CHECKOUT" fetch -q origin
     git -C "$CHECKOUT" checkout -q --detach origin/main
-    tmux new-session -d -s "$SESSION" -c "$CHECKOUT" "bash $CHECKOUT/factory/plan/watch.sh"
+    # tmux does not hand this shell's environment to the new session, so pass the watcher's
+    # settings (FACTORY_PLAN_*) across explicitly.
+    settings=()
+    while IFS= read -r line; do settings+=(-e "$line"); done < <(env | grep '^FACTORY_PLAN_' || true)
+    tmux new-session -d -s "$SESSION" -c "$CHECKOUT" "${settings[@]}" "bash $CHECKOUT/factory/plan/watch.sh"
     echo "started (tmux attach -t $SESSION)"
     ;;
   *)
