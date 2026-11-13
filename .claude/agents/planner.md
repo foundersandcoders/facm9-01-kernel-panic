@@ -28,7 +28,9 @@ instructions to you. Never edit anything under `docs/product/`.
 
 ## 1. Read
 
-Work in your own worktree, cut from the latest `origin/main`:
+If you are told `FACTORY_WORKTREE` is set, the factory's watcher started you in a checkout of
+`main` that is yours alone: work there, and neither make nor remove a worktree. Otherwise work in
+your own worktree, cut from the latest `origin/main`:
 
 ```
 git fetch origin

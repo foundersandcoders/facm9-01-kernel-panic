@@ -20,9 +20,24 @@ spec). It writes the spec with a build order, pushes it to `main`, and opens one
 per step for the triager. Anything that needs a person's decision becomes a `Decision:` issue
 labelled `blocked` and `question`. Give it `dry-run` to see the plan without creating anything.
 
-A Claude Code session on the dev box runs it: nothing on GitHub does, and the factory uses no API
-key. The orchestrator runs it as step 0 of the dispatch loop, then runs the triager on the issues
-it opened.
+Nothing on GitHub runs it and the factory uses no API key. A watcher on the dev box does
+(`factory/plan/`): a shell loop in its own tmux session, `factory-plan`, that wakes every minute.
+When fewer than three step issues are left to build (open, not `blocked`, not `in-progress`), it
+starts a fresh headless Claude Code session as the `planner` agent on the next journey without a
+spec. An idle cycle is plain shell and starts no Claude session.
+
+| Command                        | What it does                                              |
+| ------------------------------ | --------------------------------------------------------- |
+| `factory/plan/start.sh`        | Start the watcher (does nothing if it is already running) |
+| `factory/plan/start.sh status` | Is it running, last heartbeat, last few log lines         |
+| `factory/plan/start.sh stop`   | Stop it                                                   |
+| `tmux attach -t factory-plan`  | Watch it; `Ctrl-b d` leaves it running                    |
+
+The watcher keeps its own checkout, heartbeat and one log per run under `~/.factory/plan/`. What
+it needs to remember is on GitHub, so it can be stopped and restarted at any point. After two
+failed runs on a journey it stops and opens a `Planner failed on <journey>` issue. It does not
+come back by itself after a reboot of the box: run `start.sh` again. A session can still run the
+planner by hand ("run the planner on J2", or with "dry run").
 
 ## Triage
 
