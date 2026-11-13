@@ -37,8 +37,10 @@ The `triager` agent reads each one against the brief and the specs and gives it 
 | split      | Clear but too big for one PR                 | Replaced by smaller `ready` issues; closed    |
 | needs-spec | In scope, but no spec covers it              | Left unlabelled; orchestrator writes the spec |
 
-Triage runs only inside a Claude Code session, when the orchestrator runs the triager (step 0
-below). Nothing on GitHub triggers it, and the factory uses no API key.
+`scripts/factory/triage-watch.sh` keeps triage running: left in a tmux session on the factory
+machine, it polls GitHub every minute and runs the triager, in a headless Claude Code session, on
+each untriaged issue that has changed since it last looked. It uses the machine's Claude Code
+login, not an API key. How to start and stop it is at the top of the script.
 
 The triager changes issues only, never the repo. A person answers a `blocked` issue and removes
 the label to send it back to triage.
