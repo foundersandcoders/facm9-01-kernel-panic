@@ -12,7 +12,7 @@ You are given one of:
 
 - a journey ID (`J1`): plan that journey;
 - nothing: plan the next journey that has no spec, in the brief's build order (the table under
-  "The eight journeys" in `docs/product/product-brief.md`);
+  "The eight journeys" in `docs/product/02-journeys-overview.md`);
 - either of those plus `dry-run`: write the spec in your worktree and report the issues you
   would open, but do not commit, push or create anything on GitHub.
 
@@ -38,12 +38,15 @@ git worktree add ~/wt/plan-<jn> -b plan/<jn> origin/main
 Then read:
 
 - `CLAUDE.md` and `docs/factory/README.md`;
-- in `docs/product/product-brief.md`: the journey's row in "What version 1 does", its section
-  under Scenarios (the journey pictures are not in the repo), every rule those scenarios name in the Rulebook, and the whole of "Out of
-  scope for version 1", "Open decisions", "Decisions on the open rules", "Rules that wait for the
-  proposal reader", "Where the rulebook and the prototype differ" and "Not yet covered by the
-  Rulebook";
-- the X and A scenarios under "Across every journey" that apply to the screens this journey adds;
+- `docs/product/01-product-brief.md` in full, especially the journey's row in "What version 1
+  does", "Out of scope for version 1" and "Open decisions";
+- the journey's own file in `docs/product/` (linked from `02-journeys-overview.md`), with its
+  screen images in `docs/product/img/`;
+- the journey's section in `docs/product/04-scenarios.md`;
+- in `docs/product/03-rulebook.md`: every rule those scenarios name, and the whole of
+  "Decisions on the open rules", "Rules that wait for the proposal reader", "Where the rulebook
+  and the prototype differ" and "Not yet covered by the Rulebook";
+- the X and A scenarios under "Across every journey" in `04-scenarios.md` that apply to the screens this journey adds;
 - every existing spec in `docs/specs/`, and the code they produced (`src/`, `supabase/`), so you
   build on what exists and never plan it twice;
 - the open and closed issues: `gh issue list --state all --limit 200 --json number,title,state`.
@@ -92,7 +95,7 @@ hand-written specs may lack some columns; follow this template, not them.
 ```
 # J1 Set up a project
 
-Source: `docs/product/product-brief.md`, rules <ranges>, scenarios <range>.
+Source: `docs/product/`, rules <ranges>, scenarios <range>.
 
 ## Build order
 

@@ -1,6 +1,6 @@
 # J1 Set up a project
 
-Source: `docs/product/product-brief.md`, rules HRS-01 to HRS-04, HRS-06 to HRS-09, HRS-11, PLN-01 to PLN-04, PLN-10, PPL-01, PPL-02, PPL-04 to PPL-06, PPL-10, CAP-08, ATT-07, HIS-01, scenarios J1-01 to J1-09.
+Source: `docs/product/`, rules HRS-01 to HRS-04, HRS-06 to HRS-09, HRS-11, PLN-01 to PLN-04, PLN-10, PPL-01, PPL-02, PPL-04 to PPL-06, PPL-10, CAP-08, ATT-07, HIS-01, scenarios J1-01 to J1-09.
 
 ## Build order
 
